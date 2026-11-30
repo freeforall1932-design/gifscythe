@@ -118,18 +118,42 @@
         <label class="inline"><input type="checkbox" id="delayOn" />
           Frame delay (1/100 s) <input type="number" id="delay" min="0" max="65535" value="10" disabled />
         </label>
+        <div class="preview-row">
+          <figure>
+            <figcaption>Before (first queued file)</figcaption>
+            <img id="before" alt="no file selected" />
+          </figure>
+          <figure>
+            <figcaption>After (first result)</figcaption>
+            <img id="after" alt="—" />
+          </figure>
+        </div>
       </div>
     </section>
 
     <section class="panel" id="outputPanel" hidden>
       <h2>3 · Output</h2>
       <div class="form">
+        <label>What to make
+          <select id="mode">
+            <option value="batch" selected>Optimize / transform each file</option>
+            <option value="merge">Combine into one animation</option>
+            <option value="explode">Split into separate frames</option>
+            <option value="auto">Let Gifscythe decide</option>
+          </select>
+        </label>
+        <label class="inline" id="explodeByNameRow" hidden
+          title="-E only differs from -e when the input GIF already carries frame-name extensions. This build cannot WRITE names (--name is not modelled), so for most files this checkbox changes nothing but the suffix.">
+          <input type="checkbox" id="explodeByName" />
+          Explode by frame name (-E) instead of .NNN numbers
+          <small title="Needs --name, which this build does not model: -E only reads names the input already has.">why is this sometimes a no-op?</small>
+        </label>
         <label>Format
           <select id="outputFormat" disabled>
             <option value="gif" selected>GIF (gifsicle)</option>
           </select>
         </label>
-        <p class="sub">Browser downloads use derived names (<code>&lt;stem&gt;_opt.gif</code>, <code>merged.gif</code>, or <code>&lt;stem&gt;_frame.NNN</code>).</p>
+        <p class="sub">APNG / WebP / MP4 require the desktop FFmpeg sidecar. Browser downloads use derived names (<code>&lt;stem&gt;_opt.gif</code>, <code>merged.gif</code>, or <code>&lt;stem&gt;_frame.NNN</code>).</p>
       </div>
       <button id="run" class="btn primary" disabled>Convert</button>
     </section>
@@ -137,6 +161,7 @@
     <section class="panel" id="runPanel" hidden>
       <h2>4 · Status</h2>
       <span id="status" class="status"></span>
+      <div id="savings" class="savings"></div>
       <div id="outputs" hidden>
         <h3>Results</h3>
         <ul id="outputList" class="filelist"></ul>
