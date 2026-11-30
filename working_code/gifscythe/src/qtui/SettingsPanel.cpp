@@ -543,28 +543,28 @@ void SettingsPanel::buildUi() {
   lay->addWidget(intro);
   cardLayout_ = lay;
 
-  // ================= Mode =================
+  // ================= What to make =================
   QFormLayout* form = nullptr;
-  auto* modeBox = makeGroup(QStringLiteral("Mode"), QStringLiteral("modeGroup"), &form);
-  modeCombo_ = new QComboBox(modeBox);
-  modeCombo_->setObjectName(QStringLiteral("modeCombo"));
-  modeCombo_->addItem(QStringLiteral("Batch (optimize each file separately)"),
-                      static_cast<int>(gs::Mode::Batch));
-  modeCombo_->addItem(QStringLiteral("Merge into one animation"),
-                      static_cast<int>(gs::Mode::Merge));
-  modeCombo_->addItem(QStringLiteral("Explode into frames"),
-                      static_cast<int>(gs::Mode::Explode));
-  modeCombo_->addItem(QStringLiteral("Auto (engine decides)"),
-                      static_cast<int>(gs::Mode::Auto));
-  modeCombo_->setCurrentIndex(0);  // Batch default — audit E4, do not change
-  modeCombo_->setToolTip(QStringLiteral(
-      "Batch optimizes each GIF separately.\n"
-      "Merge concatenates all queued GIFs into ONE animation.\n"
-      "Explode writes every frame as a separate file."));
-  form->addRow(QStringLiteral("Queue mode"), modeCombo_);
+  auto* modeBox = makeGroup(QStringLiteral("What to make"), QStringLiteral("modeGroup"), &form);
+  whatToMakeCombo_ = new QComboBox(modeBox);
+  whatToMakeCombo_->setObjectName(QStringLiteral("whatToMakeCombo"));
+  whatToMakeCombo_->addItem(QStringLiteral("Optimize / transform each file"),
+                            static_cast<int>(gs::WhatToMake::OptimizeEach));
+  whatToMakeCombo_->addItem(QStringLiteral("Combine into one animation"),
+                            static_cast<int>(gs::WhatToMake::Combine));
+  whatToMakeCombo_->addItem(QStringLiteral("Split into separate frames"),
+                            static_cast<int>(gs::WhatToMake::Split));
+  whatToMakeCombo_->addItem(QStringLiteral("Let Gifscythe decide"),
+                            static_cast<int>(gs::WhatToMake::Decide));
+  whatToMakeCombo_->setCurrentIndex(0);  // OptimizeEach -> Batch default (audit E4)
+  whatToMakeCombo_->setToolTip(QStringLiteral(
+      "Optimize / transform each file separately.\n"
+      "Combine all queued GIFs into ONE animation.\n"
+      "Split every frame into a separate file."));
+  form->addRow(QStringLiteral("What to make"), whatToMakeCombo_);
   addDescription(form, modeBox,
-                 QStringLiteral("Batch makes one result per input; Merge combines the queue; "
-                                "Explode writes one GIF per frame; Auto is the low-level one-file mode."),
+                 QStringLiteral("Optimize each file makes one result per input; Combine merges the queue into one animation; "
+                                "Split writes one GIF per frame; Let Gifscythe decide chooses automatically."),
                  QStringLiteral("modeDescription"));
 
   explodeByNameCheck_ = new QCheckBox(QStringLiteral("Name frames after input files (-E)"), modeBox);
@@ -1074,7 +1074,7 @@ QString SettingsPanel::pickColor(const QString& current) {
 }
 
 void SettingsPanel::connectChanged() {
-  connect(modeCombo_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {
+  connect(whatToMakeCombo_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {
     updateModeDependentUi();
     emit changed();
   });
@@ -1162,7 +1162,7 @@ void SettingsPanel::updateResizeUi() {
 }
 
 gs::Mode SettingsPanel::mode() const {
-  return static_cast<gs::Mode>(modeCombo_->currentData().toInt());
+  return gs::deriveMode(static_cast<gs::WhatToMake>(whatToMakeCombo_->currentData().toInt()));
 }
 
 void SettingsPanel::writeSessionInto(gs::Settings& s) const { writeAllInto(s); }
@@ -1255,7 +1255,7 @@ void SettingsPanel::readFrom(const gs::Settings& s) {
   // storm and no toggled-lambda side effects. Enabled-state sync is done
   // explicitly at the end instead.
   const std::vector<QWidget*> controls = {
-      modeCombo_, explodeByNameCheck_, optimizeSpin_, lossySpin_, colorsCheck_,
+      whatToMakeCombo_, explodeByNameCheck_, optimizeSpin_, lossySpin_, colorsCheck_,
       colorsSpin_, ditherCombo_, colorMethodCombo_, carefulCheck_,
       resizeKindCombo_, resizeWSpin_, resizeHSpin_, scaleXSpin_, scaleYSpin_,
       resizeMethodCombo_, rotateCombo_, flipHCheck_, flipVCheck_,
@@ -1279,7 +1279,11 @@ void SettingsPanel::readFrom(const gs::Settings& s) {
   };
 
   // ---- Mode ----
-  selectByData(modeCombo_, static_cast<int>(s.mode));
+  gs::WhatToMake wtm = gs::WhatToMake::OptimizeEach;
+  if (s.mode == gs::Mode::Merge) wtm = gs::WhatToMake::Combine;
+  else if (s.mode == gs::Mode::Explode) wtm = gs::WhatToMake::Split;
+  else if (s.mode == gs::Mode::Auto) wtm = gs::WhatToMake::Decide;
+  selectByData(whatToMakeCombo_, static_cast<int>(wtm));
   explodeByNameCheck_->setChecked(s.explode_by_name);
 
   // ---- Optimize / quantize ----

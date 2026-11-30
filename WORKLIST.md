@@ -71,6 +71,22 @@ reads them in a file, not in a conversation.
       unit, engine, packaging, oracle and lint checks (see S47 log).
 - [x] **GitHub Actions + Windows smoke:** run 41108310504 success (all jobs green, `ci-ok` gate passed) on the PR #18 merge `53965e0`; local Qt 813/0 remains local proof only. Owner Windows visual smoke still outstanding (see “Remaining” below).
 
+## Active Plan — Slice 1 (Qt GUI) + Revive Web UI (`web/`)
+
+- [ ] **Slice 1 — Replace `modeCombo_` in Qt GUI (`src/qtui/SettingsPanel.cpp`):**
+      replace the gifsicle-ism `modeCombo_` with `whatToMakeCombo_`
+      ("Optimize / transform each file", "Combine into one animation",
+      "Split into separate frames", "Let Gifscythe decide") wired to
+      `gs::deriveMode()`, keeping `SettingsPanel::mode()` returning the derived
+      `gs::Mode` so `MainWindow.cpp` stays unchanged. Update offscreen harness
+      object-name expectations and verify via CI.
+- [ ] **Revive Web UI (`web/`):**
+      align `web/` with the approved Input → Actions → Output → Status
+      workflow (`docs/planning/UI_FLOW_SPEC_DRAFT.md` +
+      `UI_TAB_SPECS_DRAFT.md`), verify `web/command.mjs` parity and all 8 JS
+      test suites locally in this sandbox, and update `web/WEB_PLAN_TEMPLATE.md`
+      when ready.
+
 
 ## Completed in S46 — Output form & per-format FFmpeg settings (historical; S47 supersedes UI details) (`N-61`, `N-63`, `N-64`, `N-65`)
 

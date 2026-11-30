@@ -172,8 +172,8 @@ class SettingsPanel : public QWidget {
   QToolButton* addActionButton_ = nullptr;
   QScrollArea* actionsScroll_ = nullptr;  // kept for the harness's objectName
 
-  // Mode
-  QComboBox* modeCombo_ = nullptr;
+  // What to make (replaces user-facing Mode combo)
+  QComboBox* whatToMakeCombo_ = nullptr;
   QCheckBox* explodeByNameCheck_ = nullptr;
 
   // Optimize / quantize
