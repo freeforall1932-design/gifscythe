@@ -17,6 +17,13 @@
   </header>
 
   <main>
+    <nav class="tabs" id="tabBar" role="tablist">
+      <button type="button" class="tab active" data-tab="inputPanel" role="tab" aria-selected="true">1 · Input</button>
+      <button type="button" class="tab" data-tab="actionsPanel" role="tab" aria-selected="false">2 · Actions</button>
+      <button type="button" class="tab" data-tab="outputPanel" role="tab" aria-selected="false">3 · Output</button>
+      <button type="button" class="tab" data-tab="runPanel" role="tab" aria-selected="false">4 · Status</button>
+    </nav>
+
     <section class="panel" id="inputPanel">
       <h2>1 · Input</h2>
       <div id="drop" class="drop">
@@ -114,9 +121,21 @@
       </div>
     </section>
 
-    <section class="panel" id="runPanel">
-      <h2>3 · Run</h2>
-      <button id="run" class="btn primary" disabled>Run</button>
+    <section class="panel" id="outputPanel" hidden>
+      <h2>3 · Output</h2>
+      <div class="form">
+        <label>Format
+          <select id="outputFormat" disabled>
+            <option value="gif" selected>GIF (gifsicle)</option>
+          </select>
+        </label>
+        <p class="sub">Browser downloads use derived names (<code>&lt;stem&gt;_opt.gif</code>, <code>merged.gif</code>, or <code>&lt;stem&gt;_frame.NNN</code>).</p>
+      </div>
+      <button id="run" class="btn primary" disabled>Convert</button>
+    </section>
+
+    <section class="panel" id="runPanel" hidden>
+      <h2>4 · Status</h2>
       <span id="status" class="status"></span>
       <div id="outputs" hidden>
         <h3>Results</h3>

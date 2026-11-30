@@ -33,6 +33,22 @@ const guard = createRequestGuard();
 // carry two copies of the naming rule (they had drifted from the desktop's Qt
 // rule before it was pinned). See stem.mjs and tests/stem.test.mjs.
 
+// ---- 4-tab navigation (Input · Actions · Output · Status) ----
+function selectTab(panelId) {
+  for (const btn of document.querySelectorAll("#tabBar .tab")) {
+    const active = btn.dataset.tab === panelId;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  }
+  for (const id of ["inputPanel", "actionsPanel", "outputPanel", "runPanel"]) {
+    const el = $(id);
+    if (el) el.hidden = id !== panelId;
+  }
+}
+for (const btn of document.querySelectorAll("#tabBar .tab")) {
+  btn.addEventListener("click", () => selectTab(btn.dataset.tab));
+}
+
 // ---- settings model (mirrors gs::Settings) ----
 function settings() {
   const resize = $("resize").value;

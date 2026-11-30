@@ -118,3 +118,8 @@ footer code { color: var(--text); }
 }
 .filelist li a { color: var(--accent); }
 #outputs h3 { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+
+/* 4-tab bar (Input · Actions · Output · Status) */
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.tab { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #334155; cursor: pointer; font-weight: 600; }
+.tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }

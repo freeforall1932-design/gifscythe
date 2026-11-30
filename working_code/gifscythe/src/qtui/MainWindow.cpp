@@ -4141,7 +4141,7 @@ void MainWindow::startPreview() {
   }
   if (settingsPanel_->mode() == gs::Mode::Explode) {
     previewPanel_->clearAfter(
-        QStringLiteral("preview not available in Explode mode (writes many frame files)"));
+        QStringLiteral("preview not available when splitting into separate frames (writes many frame files)"));
     cleanupPreviewFiles();
     return;
   }
