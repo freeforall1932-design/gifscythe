@@ -71,6 +71,8 @@ class ActionCard : public QWidget {
   void removeRequested(int id);
   void resetRequested(int id);
   void collapsedChanged(int id, bool collapsed);
+  void moveUpRequested(int id);
+  void moveDownRequested(int id);
 
  private:
   void updateChevron();
@@ -141,6 +143,7 @@ class SettingsPanel : public QWidget {
   ActionCard* addCard(int id, const QString& title, QWidget* groupBox);
   void showAddActionMenu();
   void removeCard(int id);
+  void moveCard(int id, int delta);
   static QString actionTitle(int id);
   // Copy ONE card's fields between two Settings (disabled/removed => defaults;
   // reset => defaults for that card only).

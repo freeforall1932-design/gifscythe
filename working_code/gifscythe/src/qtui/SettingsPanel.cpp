@@ -116,6 +116,22 @@ ActionCard::ActionCard(int id, const QString& title, QWidget* parent)
   row->addWidget(titleLabel_);
   row->addStretch();
 
+  auto* up = new QToolButton(header);
+  up->setObjectName(QStringLiteral("actionCardUp_%1").arg(id_));
+  up->setText(QStringLiteral("↑"));
+  up->setAutoRaise(true);
+  up->setToolTip(QStringLiteral("Move this action up (visual order; gifsicle applies its fixed pipeline)"));
+  connect(up, &QToolButton::clicked, this, [this]() { emit moveUpRequested(id_); });
+  row->addWidget(up);
+
+  auto* down = new QToolButton(header);
+  down->setObjectName(QStringLiteral("actionCardDown_%1").arg(id_));
+  down->setText(QStringLiteral("↓"));
+  down->setAutoRaise(true);
+  down->setToolTip(QStringLiteral("Move this action down (visual order; gifsicle applies its fixed pipeline)"));
+  connect(down, &QToolButton::clicked, this, [this]() { emit moveDownRequested(id_); });
+  row->addWidget(down);
+
   auto* remove = new QToolButton(header);
   remove->setObjectName(QStringLiteral("actionCardRemove_%1").arg(id_));
   remove->setText(QStringLiteral("−"));  // the reference's minus
@@ -274,6 +290,8 @@ ActionCard* SettingsPanel::addCard(int id, const QString& title, QWidget* groupB
   connect(c, &ActionCard::collapsedChanged, this, [this](int, bool) {
     emit actionCountsChanged();  // persistence piggybacks on this signal
   });
+  connect(c, &ActionCard::moveUpRequested, this, [this](int cardId) { moveCard(cardId, -1); });
+  connect(c, &ActionCard::moveDownRequested, this, [this](int cardId) { moveCard(cardId, +1); });
   cards_[id] = c;
   // Before the trailing stretch, so the stack grows downwards like a list.
   if (cardLayout_) {
@@ -282,6 +300,20 @@ ActionCard* SettingsPanel::addCard(int id, const QString& title, QWidget* groupB
   refreshActionCounts();
   emit actionCountsChanged();
   return c;
+}
+
+void SettingsPanel::moveCard(int id, int delta) {
+  ActionCard* c = card(id);
+  if (!c || !cardLayout_) return;
+  const int idx = cardLayout_->indexOf(c);
+  if (idx < 0) return;
+  const int maxIdx = std::max(0, cardLayout_->count() - 2);  // keep trailing stretch last
+  const int nextIdx = std::clamp(idx + delta, 0, maxIdx);
+  if (nextIdx == idx) return;
+  cardLayout_->removeWidget(c);
+  cardLayout_->insertWidget(nextIdx, c);
+  emit actionCountsChanged();
+  emit changed();
 }
 
 void SettingsPanel::removeCard(int id) {
