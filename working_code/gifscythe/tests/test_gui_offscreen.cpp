@@ -219,7 +219,7 @@ Widgets findWidgets(QWidget* w) {
   Widgets x;
   x.list = byName<DropListWidget>(w, "queueList");
   x.pane = byName<QPlainTextEdit>(w, "commandPane");
-  x.mode = byName<QComboBox>(w, "modeCombo");
+  x.mode = byName<QComboBox>(w, "whatToMakeCombo");
   x.optimize = byName<QSpinBox>(w, "optimizeSpin");
   x.lossy = byName<QSpinBox>(w, "lossySpin");
   x.destSource = byName<QRadioButton>(w, "destSourceRadio");
@@ -1642,7 +1642,7 @@ int main(int argc, char** argv) {
     // then close — closeEvent must save the session.
     {
       MainWindow* w = makeWindow();
-      byName<QComboBox>(w, "modeCombo")->setCurrentIndex(1);  // Merge
+      byName<QComboBox>(w, "whatToMakeCombo")->setCurrentIndex(1);  // Combine (Merge)
       byName<QSpinBox>(w, "optimizeSpin")->setValue(1);
       byName<QSpinBox>(w, "lossySpin")->setValue(42);
       byName<QCheckBox>(w, "colorsCheck")->setChecked(true);

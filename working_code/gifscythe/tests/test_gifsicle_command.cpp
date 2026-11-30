@@ -1441,6 +1441,30 @@ int main() {
     }
   }
 
+  // deriveMode: the "What to make" selector maps plain-language choices onto the
+  // internal gifsicle Mode. This is the contract that lets the GUI drop the
+  // gifsicle-ism Mode combo while keeping GifsicleCommand's argv mapping intact.
+  {
+    CHECK(deriveMode(WhatToMake::OptimizeEach) == Mode::Batch);
+    CHECK(deriveMode(WhatToMake::Combine)      == Mode::Merge);
+    CHECK(deriveMode(WhatToMake::Split)        == Mode::Explode);
+    CHECK(deriveMode(WhatToMake::Decide)       == Mode::Batch);
+    // The derived Mode must still emit the right gifsicle flag through the
+    // existing command builder (regression guard against argv drift).
+    {
+      Settings s; s.mode = deriveMode(WhatToMake::Combine);
+      s.inputs = {"a.gif", "b.gif"}; s.output = "out.gif";
+      GifsicleCommand c(s);
+      CHECK(has(c.args(), "-m"));
+    }
+    {
+      Settings s; s.mode = deriveMode(WhatToMake::Split);
+      s.inputs = {"a.gif"}; s.output = "frames/";
+      GifsicleCommand c(s);
+      CHECK(has(c.args(), "-e"));
+    }
+  }
+
   std::printf("==> %d checks, %d failures\n", checks, failures);
   if (failures == 0) {
     std::printf("ALL TESTS PASSED\n");

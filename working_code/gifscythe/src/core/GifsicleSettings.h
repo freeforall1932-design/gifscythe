@@ -26,6 +26,36 @@ enum class Mode {
   Explode,  // -e
 };
 
+// ---- WhatToMake: the USER-FACING operation choice. ----
+// This replaces the gifsicle-ism "Mode" combo in the UI. The engine still runs
+// one of the four gifsicle modes above; `deriveMode()` maps the plain-language
+// choice the user actually understands onto the internal Mode. Kept here (header
+// only, STL only) so it is unit-testable without Qt and shares one contract with
+// the C++ CLI, the Qt panel and the JS mirrors.
+//   OptimizeEach -> Batch  (-b)  transform each input separately
+//   Combine      -> Merge  (-m)  merge all inputs into one animation
+//   Split        -> Explode(-e)  explode each input into separate frames
+//   Decide       -> Batch  (-b)  let Gifscythe pick (default = optimize each)
+enum class WhatToMake {
+  OptimizeEach,
+  Combine,
+  Split,
+  Decide,
+};
+
+// Map a user-facing "What to make" choice to the internal gifsicle Mode.
+// `Decide` falls back to Batch (optimize each) — the conservative, non-destructive
+// default; a Split request would be set explicitly by the user.
+inline Mode deriveMode(WhatToMake w) {
+  switch (w) {
+    case WhatToMake::OptimizeEach: return Mode::Batch;
+    case WhatToMake::Combine:      return Mode::Merge;
+    case WhatToMake::Split:        return Mode::Explode;
+    case WhatToMake::Decide:       return Mode::Batch;
+  }
+  return Mode::Batch;
+}
+
 // ---- Resize / scale ----
 enum class ResizeKind {
   None,
