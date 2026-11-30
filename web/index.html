@@ -41,12 +41,12 @@
     <section class="panel" id="actionsPanel">
       <h2>2 · Actions</h2>
       <div class="form">
-        <label>Mode
+        <label>What to make
           <select id="mode">
-            <option value="auto" selected>Auto — optimize the single file</option>
-            <option value="batch">Batch — each file → &lt;stem&gt;_opt.gif</option>
-            <option value="merge">Merge — all files → merged.gif</option>
-            <option value="explode">Explode — frames → &lt;stem&gt;_frame.NNN</option>
+            <option value="batch" selected>Optimize / transform each file</option>
+            <option value="merge">Combine into one animation</option>
+            <option value="explode">Split into separate frames</option>
+            <option value="auto">Let Gifscythe decide</option>
           </select>
         </label>
         <label class="inline" id="explodeByNameRow" hidden
