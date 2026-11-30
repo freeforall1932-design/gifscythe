@@ -31,7 +31,7 @@ Based on `main` commit `53965e0` (**S48 re-anchor, 2026-10-31:** PR #18 merge `5
 - **Local proof:** Qt **6.8.3** source-built with the offscreen and GIF plugins;
   full harness **813 checks, 0 failures**, measured here across 39 test blocks; CTest 9/9;
   screenshot frames 482×679 and full windows 1180×780 visually reviewed;
-  `qt_lint` 7 baselined / 0 new; unit suites 421/35/54/60/60/34/74, engine
+  `qt_lint` 7 baselined / 0 new; unit suites 427/35/54/60/60/34/74, engine
   5/5, CLI smoke 65/65, packaging 42/42, seeded oracle 24/24 and U-58/U-70/U-72
   sentinels green. FFmpeg round-trip was skipped locally (no FFmpeg installed).
 - **Follow-up at S47 close:** PR #18 was the delivery target; it merged as `53965e0` (run 41108310504 success, see S48). Windows visual smoke still outstanding.
@@ -849,7 +849,7 @@ Qt evidence comes from CI and is now also captured as screenshots.
      instead of an open question. No code change — that is the point.
 - **Measured here after all of it:** GUI harness **436 checks, 0 failures** at S37 (319
   `CHECK(` sites now, after T27 added 27; Qt 6.8.3 from source, offscreen, T25 re-measuring 18 Qt rows on every
-  run); `build/test_gifsicle_command` **421/0**; `build/test_input_admission` **35/0**;
+  run); `build/test_gifsicle_command` **427/0**; `build/test_input_admission` **35/0**;
   all **eleven** `web/test/*.test.mjs` suites green (the new `stem` suite is the
   eleventh, and CI's suite list now names it); `check_docs.sh`/`sweep_stale.sh` green
   after `--emit`; register **177 DONE / 6 PARTIAL / 13 OPEN = 196** (U-12 closed after T26).
@@ -1653,7 +1653,7 @@ count (**G9** compares like with like).
 
 | Check | Result |
 |---|---|
-| `./build.sh` | ✅ engine `LCDF Gifsicle 1.96` + CLI + **421 checks, 0 failures** + **35 admission checks** (S40 added 6 AUD-02 claim checks; 415 at S37; S37 added the GS-205 suite; 396 at S34; 384 before the N-30 width cases, 372 before the N-27/N-29 cases) |
+| `./build.sh` | ✅ engine `LCDF Gifsicle 1.96` + CLI + **427 checks, 0 failures** + **35 admission checks** (S40 added 6 AUD-02 claim checks; 415 at S37; S37 added the GS-205 suite; 396 at S34; 384 before the N-30 width cases, 372 before the N-27/N-29 cases; **+6 deriveMode checks added this branch**) |
 | `scripts/smoke_cli.sh` | ✅ **63 passed, 0 failed** |
 | `scripts/test_output_verify.sh` | ✅ **25 assertions, 0 failures** |
 | `scripts/test_engine.sh` · `scripts/test_package.sh` | ✅ 5/5 · **36/36** |
