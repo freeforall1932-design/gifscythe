@@ -33,6 +33,22 @@ const guard = createRequestGuard();
 // carry two copies of the naming rule (they had drifted from the desktop's Qt
 // rule before it was pinned). See stem.mjs and tests/stem.test.mjs.
 
+// ---- 4-tab navigation (Input · Actions · Output · Status) ----
+function selectTab(panelId) {
+  for (const btn of document.querySelectorAll("#tabBar .tab")) {
+    const active = btn.dataset.tab === panelId;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  }
+  for (const id of ["inputPanel", "actionsPanel", "outputPanel", "runPanel"]) {
+    const el = $(id);
+    if (el) el.hidden = id !== panelId;
+  }
+}
+for (const btn of document.querySelectorAll("#tabBar .tab")) {
+  btn.addEventListener("click", () => selectTab(btn.dataset.tab));
+}
+
 // ---- settings model (mirrors gs::Settings) ----
 function settings() {
   const resize = $("resize").value;
@@ -152,14 +168,22 @@ function onQueueChanged() {
   // Before preview = first queued file (U-52: revoke the previous URL).
   if (beforeUrl) { URL.revokeObjectURL(beforeUrl); beforeUrl = null; }
   if (currentFiles.length) {
-    beforeUrl = URL.createObjectURL(currentFiles[0]);
-    $("before").src = beforeUrl;
+    if ($("before")) {
+      beforeUrl = URL.createObjectURL(currentFiles[0]);
+      $("before").src = beforeUrl;
+    }
     $("status").textContent =
       `${currentFiles.length} file(s) queued — ${humanSize(
         currentFiles.reduce((n, f) => n + f.size, 0))} total.`;
   } else {
-    $("before").removeAttribute("src");
+    if ($("before")) $("before").removeAttribute("src");
     $("status").textContent = "";
+  }
+  if ($("queueCount")) {
+    $("queueCount").textContent = `${currentFiles.length} file(s) queued`;
+  }
+  if ($("clearQueue")) {
+    $("clearQueue").disabled = currentFiles.length === 0;
   }
   $("run").disabled = currentFiles.length === 0;
   refreshCommand();
@@ -169,6 +193,26 @@ function onQueueChanged() {
 const pick = $("pick");
 const file = $("file");
 pick.addEventListener("click", () => file.click());
+if ($("clearQueue")) {
+  $("clearQueue").addEventListener("click", () => {
+    currentFiles = [];
+    onQueueChanged();
+  });
+}
+if ($("actionCards")) {
+  $("actionCards").addEventListener("click", (e) => {
+    const btn = e.target.closest(".move-up, .move-down");
+    if (!btn) return;
+    const card = btn.closest(".action-card");
+    const container = $("actionCards");
+    if (!card || !container) return;
+    if (btn.classList.contains("move-up") && card.previousElementSibling) {
+      container.insertBefore(card, card.previousElementSibling);
+    } else if (btn.classList.contains("move-down") && card.nextElementSibling) {
+      container.insertBefore(card.nextElementSibling, card);
+    }
+  });
+}
 file.addEventListener("change", () => {
   addFiles([...(file.files || [])]);
   file.value = "";   // allow re-picking the same file after a removal
